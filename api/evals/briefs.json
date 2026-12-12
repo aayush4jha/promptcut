@@ -1,0 +1,58 @@
+[
+  {
+    "id": "brief-01-serum-hindi",
+    "input": "Launch campaign for our new vitamin C brightening serum. Target urban women 22-35. Hero video 15 seconds for Instagram Reels and Shorts. Hook on dullness pain point, benefits: brightens skin, fades dark spots, lightweight. CTA to shop on mamaearth.in. Energetic upbeat music, warm Indian aesthetic. Want Hindi and English versions.",
+    "expected_fields": {
+      "duration_s": 15,
+      "platforms": ["reels", "shorts"],
+      "languages": ["en", "hi"],
+      "tone": "energetic",
+      "num_variants_min": 5,
+      "music_mood": "upbeat",
+      "color_grade": "warm"
+    }
+  },
+  {
+    "id": "brief-02-sunscreen-educational",
+    "input": "Educational Reels + Meta feed campaign for our new SPF 50 mineral sunscreen. Audience is skincare-savvy women 25-40 who research ingredients. Benefits: non-comedogenic, no white cast, water resistant 80 min. CTA: shop at derma.co. Tone should feel like a dermatologist explaining, not salesy. Soft natural lighting. English only. 20 variants please for A/B testing.",
+    "expected_fields": {
+      "duration_s": 15,
+      "platforms_includes": ["reels", "meta_feed"],
+      "languages": ["en"],
+      "tone": "educational",
+      "num_variants": 20,
+      "color_grade": "natural"
+    }
+  },
+  {
+    "id": "brief-03-mens-grooming-bold",
+    "input": "Bold confident YouTube pre-roll and Shorts for our men's beard growth kit. 30-second hero. Hook: stop wishing for a better beard. Three benefits: faster growth, thicker fill, no patchy spots. Strong CTA to try it risk-free. Audience: men 20-32. Dark cinematic look. Cinematic trailer music. Hindi primary, English secondary.",
+    "expected_fields": {
+      "duration_s": 30,
+      "platforms_includes": ["youtube_preroll", "shorts"],
+      "languages_includes": ["hi", "en"],
+      "tone": "bold",
+      "music_mood": "cinematic",
+      "color_grade": "cinematic"
+    }
+  },
+  {
+    "id": "brief-04-vague",
+    "input": "We want some AI ads for our new face wash. Make it look nice. 10 variants.",
+    "expected_fields": {
+      "num_variants": 10,
+      "confidence": "low",
+      "ambiguities_min": 4
+    }
+  },
+  {
+    "id": "brief-05-haircare-regional",
+    "input": "Regional launch for our hair oil in South India. Need Tamil and Telugu versions, 15-sec Reels and Meta feed, 15 variants. Target women 30-50 who use traditional oils. Benefits: reduces hair fall, nourishes scalp, strengthens roots. Warm nostalgic feel, soft music, emotional storytelling. CTA to order via WhatsApp. Don't show chemical ingredient shots — audience distrusts them.",
+    "expected_fields": {
+      "languages_includes": ["ta", "te"],
+      "tone": "emotional",
+      "brand_do_nots_min": 1,
+      "music_mood": "emotional"
+    }
+  }
+]

@@ -1,0 +1,47 @@
+.env
+.env.local
+.env.*.local
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node
+node_modules/
+.next/
+out/
+dist/
+.turbo/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Logs
+*.log
+logs/
+
+# Build artifacts
+rendered/
+tmp/
+uploads/
+
+# SQLite
+*.db
+*.db-journal
+
+# Music beds (local royalty-free library)
+api/assets/music/*/*.mp3
+api/assets/music/*/*.wav
+api/assets/music/*/*.m4a
