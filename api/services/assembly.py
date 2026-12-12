@@ -7,10 +7,16 @@ a final rendered MP4 per aspect ratio.
 import asyncio
 import json
 import shutil
+import subprocess
 import tempfile
+from functools import lru_cache
 from pathlib import Path
 
+import structlog
+
 from models.edl import CaptionStyle, EditDecisionList, Shot, ShotSource
+
+log = structlog.get_logger(__name__)
 
 ASPECT_DIMENSIONS = {
     "9:16": (1080, 1920),
@@ -18,6 +24,24 @@ ASPECT_DIMENSIONS = {
     "1:1": (1080, 1080),
     "4:5": (1080, 1350),
 }
+
+
+@lru_cache(maxsize=1)
+def _drawtext_available() -> bool:
+    """True if this ffmpeg build has drawtext (requires libfreetype)."""
+    try:
+        r = subprocess.run(
+            ["ffmpeg", "-hide_banner", "-filters"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        has = any(line.strip().startswith(("T", "V", "A")) and " drawtext " in line for line in r.stdout.splitlines())
+        if not has:
+            log.warning("assembly.drawtext_missing", msg="captions and text cards will be skipped")
+        return has
+    except Exception:
+        return False
 
 
 async def assemble(
@@ -151,7 +175,7 @@ async def _normalize_clip(
         f"crop={width}:{height}",
         "setsar=1",
     ]
-    if caption and caption_style != CaptionStyle.none:
+    if caption and caption_style != CaptionStyle.none and _drawtext_available():
         vf_parts.append(_caption_filter(caption, caption_style, caption_color, width, height))
 
     cmd = [
@@ -177,16 +201,30 @@ async def _render_text_card(
     height: int,
     dest: Path,
 ) -> None:
-    safe = text.replace("'", "").replace(":", "\\:")
-    drawtext = (
-        f"drawtext=text='{safe}':fontcolor=white:fontsize=72:"
-        f"x=(w-text_w)/2:y=(h-text_h)/2:box=1:boxcolor=black@0.0"
-    )
+    if _drawtext_available():
+        safe = text.replace("'", "").replace(":", "\\:")
+        drawtext = (
+            f"drawtext=text='{safe}':fontcolor=white:fontsize=72:"
+            f"x=(w-text_w)/2:y=(h-text_h)/2:box=1:boxcolor=black@0.0"
+        )
+        await _run_ffmpeg([
+            "-y",
+            "-f", "lavfi",
+            "-i", f"color=c=black:s={width}x{height}:d={duration_s}",
+            "-vf", drawtext,
+            "-c:v", "libx264",
+            "-preset", "fast",
+            "-crf", "20",
+            "-pix_fmt", "yuv420p",
+            "-r", "30",
+            str(dest),
+        ])
+        return
+    # drawtext unavailable — render a plain black card at the right duration.
     await _run_ffmpeg([
         "-y",
         "-f", "lavfi",
         "-i", f"color=c=black:s={width}x{height}:d={duration_s}",
-        "-vf", drawtext,
         "-c:v", "libx264",
         "-preset", "fast",
         "-crf", "20",
