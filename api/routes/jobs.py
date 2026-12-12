@@ -1,6 +1,8 @@
 import asyncio
+import tempfile
 import traceback
 import uuid
+from pathlib import Path
 
 import structlog
 from fastapi import APIRouter, BackgroundTasks, HTTPException
@@ -9,6 +11,8 @@ from tenacity import RetryError
 
 from db import dumps, insert, loads, many, now, one, update
 from services.pipeline import run_full_pipeline
+
+RENDER_ROOT = Path(tempfile.gettempdir())
 
 log = structlog.get_logger(__name__)
 
@@ -104,19 +108,23 @@ def create_job(body: CreateJobIn, bg: BackgroundTasks) -> JobOut:
 def _run_job(job_id: str, brief_text: str, include_variants: bool) -> None:
     update("jobs", job_id, {"status": "running", "updated_at": now()})
     try:
+        out_dir = RENDER_ROOT / "promptcut_renders" / job_id
+        out_dir.mkdir(parents=True, exist_ok=True)
         out = asyncio.run(
             run_full_pipeline(
                 brief_text=brief_text,
                 include_variants=include_variants,
+                output_dir=out_dir,
             )
         )
+        url_prefix = f"/files/promptcut_renders/{job_id}"
         update(
             "jobs",
             job_id,
             {
                 "status": "done",
-                "master_url": f"/files/{out.master_path.name}",
-                "variant_urls_json": dumps([f"/files/{p.name}" for p in out.variant_paths]),
+                "master_url": f"{url_prefix}/{out.master_path.name}",
+                "variant_urls_json": dumps([f"{url_prefix}/{p.name}" for p in out.variant_paths]),
                 "edl_json": dumps(out.edl.model_dump() if out.edl else None),
                 "elapsed_s": out.duration_s_elapsed,
                 "cost_inr": out.cost_inr_actual,
