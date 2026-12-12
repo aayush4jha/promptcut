@@ -5,6 +5,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file="../.env", env_file_encoding="utf-8", extra="ignore")
 
     gemini_api_key: str = ""
+    pixabay_api_key: str = ""
     pexels_api_key: str = ""
     groq_api_key: str = ""
 
